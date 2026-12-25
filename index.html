@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Task Board ✨</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#6C5CE7;min-height:100vh;display:flex;justify-content:center;padding:20px}
+.box{background:#fff;width:100%;max-width:600px;border-radius:20px;padding:25px;height:fit-content;margin-top:20px;box-shadow:0 20px 40px rgba(0,0,0,.2)}
+h1{text-align:center;margin-bottom:5px} p.sub{text-align:center;color:#888;margin-bottom:20px}
+.add{display:flex;gap:10px;margin-bottom:20px}
+.add input{flex:1;padding:13px;border:2px solid #eee;border-radius:12px;outline:none;font-size:15px}
+.add input:focus{border-color:#6C5CE7}
+.add button{background:#6C5CE7;color:#fff;border:none;padding:13px 20px;border-radius:12px;cursor:pointer;font-weight:bold}
+.filters{display:flex;gap:8px;margin-bottom:15px}
+.filters button{flex:1;padding:10px;border:none;border-radius:20px;background:#f1f1f1;cursor:pointer;font-weight:600}
+.filters button.active{background:#6C5CE7;color:#fff}
+#count{font-size:13px;color:#888;margin-bottom:10px}
+li{list-style:none;display:flex;align-items:center;gap:10px;background:#f9f9f9;padding:12px;border-radius:12px;margin-bottom:10px}
+li.done span{text-decoration:line-through;color:#aaa}
+li span{flex:1;cursor:pointer;font-size:15px}
+li button{border:none;padding:7px 10px;border-radius:8px;cursor:pointer}
+.edit{background:#ffeaa7} .del{background:#fab1a0}
+.empty{text-align:center;color:#aaa;padding:20px}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>📋 My Task Board</h1>
+<p class="sub">Add • Edit • Complete • Filter - Auto Saved!</p>
+<div class="add">
+<input id="taskInput" placeholder="Enna task panna pora? Type pannu...">
+<button onclick="addTask()">Add +</button>
+</div>
+<div class="filters">
+<button onclick="setFilter('all',this)" class="active">All</button>
+<button onclick="setFilter('active',this)">Active</button>
+<button onclick="setFilter('done',this)">Done ✅</button>
+</div>
+<p id="count"></p>
+<ul id="list"></ul>
+</div>
+<script>
+let tasks = JSON.parse(localStorage.getItem('myTasks')) || [
+{text:"GitHub la Task 3 submit pannanum",done:false},
+{text:"JavaScript revise pannanum",done:false},
+{text:"Coffee kudikanum ☕",done:true}
+];
+let filter='all';
+function save(){ localStorage.setItem('myTasks', JSON.stringify(tasks)); }
+function render(){
+ let list=document.getElementById('list'); list.innerHTML='';
+ let shown=tasks.filter(t=> filter==='all'?true: filter==='active'? !t.done : t.done);
+ document.getElementById('count').innerText = `${tasks.filter(t=>!t.done).length} tasks pending • ${tasks.filter(t=>t.done).length} done`;
+ if(shown.length===0){ list.innerHTML='<p class="empty">No tasks here! 🎉</p>'; return; }
+ shown.forEach((t)=>{
+  let realIndex=tasks.indexOf(t);
+  let li=document.createElement('li');
+  if(t.done) li.classList.add('done');
+  li.innerHTML=`<input type="checkbox" ${t.done?'checked':''} onclick="toggleTask(${realIndex})"><span onclick="toggleTask(${realIndex})">${t.text}</span><button class="edit" onclick="editTask(${realIndex})">✏️</button><button class="del" onclick="deleteTask(${realIndex})">🗑️</button>`;
+  list.appendChild(li);
+ });
+}
+function addTask(){
+ let inp=document.getElementById('taskInput');
+ let val=inp.value.trim(); if(!val) return alert('Task type pannu da!');
+ tasks.push({text:val,done:false}); inp.value=''; save(); render();
+}
+function toggleTask(i){ tasks[i].done=!tasks[i].done; save(); render(); }
+function deleteTask(i){ if(confirm('Delete pannidava?')){ tasks.splice(i,1); save(); render(); } }
+function editTask(i){ let n=prompt('Edit task:',tasks[i].text); if(n && n.trim()){ tasks[i].text=n.trim(); save(); render(); } }
+function setFilter(f,btn){ filter=f; document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); render(); }
+document.getElementById('taskInput').addEventListener('keydown',e=>{ if(e.key==='Enter') addTask(); });
+render();
+</script>
+</body>
+</html>
